@@ -1,0 +1,10 @@
+flowchart TD
+    C[Client] --> LB[Load Balancer]
+    LB --> A1[API instance 1]
+    LB --> A2[API instance 2]
+    A1 --> R[(Redis shared state)]
+    A2 --> R
+    R --> LUA[Atomic Lua token bucket]
+    LUA --> D{Enough tokens?}
+    D -->|Yes| ALLOW[Allow request]
+    D -->|No| DENY[HTTP 429 + Retry-After]

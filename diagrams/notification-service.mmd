@@ -1,0 +1,14 @@
+flowchart TD
+    C[Client] --> LB[Load Balancer]
+    LB --> API[Notification API]
+    API --> V[Validate request]
+    V --> MQ[(RabbitMQ durable queue)]
+    MQ --> W1[Worker 1]
+    MQ --> W2[Worker 2]
+    W1 --> P[Provider adapter]
+    W2 --> P
+    P --> OK{Delivered?}
+    OK -->|Yes| ACK[ACK message]
+    OK -->|Transient failure| RETRY[Retry with backoff]
+    RETRY --> MQ
+    OK -->|Retries exhausted| DLQ[(Dead-letter queue)]

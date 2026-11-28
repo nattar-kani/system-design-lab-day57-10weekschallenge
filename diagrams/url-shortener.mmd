@@ -1,0 +1,15 @@
+flowchart TD
+    U[Client] --> LB[Load Balancer]
+    LB --> API[Stateless FastAPI instances]
+    API --> DB[(PostgreSQL Primary)]
+    DB --> ID[Generated numeric ID]
+    ID --> B62[Base62 encoder]
+    B62 --> DB
+    API --> R[Redirect request]
+    R --> C{Redis cache hit?}
+    C -->|Yes| DEST[Destination URL]
+    C -->|No| DBR[(PostgreSQL read)]
+    DBR --> F[Fill Redis with TTL]
+    F --> DEST
+    DEST --> H[HTTP 302 Redirect]
+    API -. click analytics .-> Q[Message Queue]
